@@ -24,4 +24,14 @@ public class ShapeSquare : MonoBehaviour
         GetComponent<BoxCollider2D>().enabled = true;
         gameObject.SetActive(true);
     }
+    
+    public void SetOccupied()
+    {
+        occupiedImage.gameObject.SetActive(true);
+    }
+
+    public void UnSetOccupied()
+    {
+       if (occupiedImage != null) occupiedImage.gameObject.SetActive(false);
+    }
 }
