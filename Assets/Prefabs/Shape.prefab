@@ -49,4 +49,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Shape
   squareShapeImage: {fileID: 8459591182290013874, guid: 8b299c84f2f4c41499003a587e741be4, type: 3}
+  shapeSelectedScale: {x: 0.8, y: 0.8, z: 0.8}
+  offset: {x: 0, y: 700}
   CurrentShapeData: {fileID: 11400000, guid: ff6539479f925ad4b8e2a3fe84fd4bf8, type: 2}

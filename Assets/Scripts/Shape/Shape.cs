@@ -1,19 +1,34 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
-public class Shape : MonoBehaviour
+public class Shape : MonoBehaviour,
+    IPointerClickHandler,
+    IPointerUpHandler,
+    IBeginDragHandler,
+    IDragHandler,
+    IEndDragHandler,
+    IPointerDownHandler
 {
     public GameObject squareShapeImage;
+    public Vector3 shapeSelectedScale;
+    public Vector2 offset = new Vector2(0f, 700f);
 
-   
     [HideInInspector]
     public ShapeData CurrentShapeData;
 
     private List<GameObject> _currentShape = new List<GameObject>();
+    private Vector3 _shapeStartScale;
+    private RectTransform _transform;
+    private bool _shapeDraggable = true;
+    private Canvas _canvas;
 
-    private void Start()
+    private void Awake()
     {
-
+        _transform = GetComponent<RectTransform>();
+        _shapeStartScale = _transform.localScale;
+        _canvas = GetComponentInParent<Canvas>();
+        _shapeDraggable = true;
     }
 
     public void RequestNewShape(ShapeData shapeData)
@@ -85,5 +100,41 @@ public class Shape : MonoBehaviour
             }
         }
         return count;
+    }
+
+    public void OnPointerClick(PointerEventData eventData) { }
+
+    public void OnPointerUp(PointerEventData eventData) { }
+
+    public void OnPointerDown(PointerEventData eventData) { }
+
+    public void OnBeginDrag(PointerEventData eventData)
+    {
+        if (!_shapeDraggable) return;
+        _transform.localScale = shapeSelectedScale;
+    }
+
+    public void OnDrag(PointerEventData eventData)
+    {
+        if (!_shapeDraggable) return;
+
+        _transform.anchorMin = Vector2.zero;
+        _transform.anchorMax = Vector2.zero;
+        _transform.pivot = Vector2.zero;
+
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(
+            _canvas.transform as RectTransform,
+            eventData.position,
+            Camera.main,
+            out Vector2 pos
+        );
+
+        _transform.localPosition = pos + offset;
+    }
+
+    public void OnEndDrag(PointerEventData eventData)
+    {
+        if (!_shapeDraggable) return;
+        _transform.localScale = _shapeStartScale;
     }
 }
