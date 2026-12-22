@@ -186,11 +186,24 @@ public class Shape : MonoBehaviour,
     private void OnEnable()
     {
         GameEvents.MoveShapeToStartPosition += MoveShapeToStartPosition;
+        GameEvents.SetShapeInactive += SetShapeInactive;
     }
 
     private void OnDisable()
     {
         GameEvents.MoveShapeToStartPosition -= MoveShapeToStartPosition;
+        GameEvents.SetShapeInactive -= SetShapeInactive;
+    }
+    
+    private void SetShapeInactive()
+    {
+        if (!IsOnStartPosition() && IsAnyOfShapeSquareActive())
+        {
+            foreach (GameObject square in _currentShape)
+            {
+                square.SetActive(false);
+            }
+        }
     }
 
     private void MoveShapeToStartPosition()

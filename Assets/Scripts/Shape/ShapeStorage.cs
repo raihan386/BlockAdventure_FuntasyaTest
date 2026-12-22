@@ -28,4 +28,23 @@ public class ShapeStorage : MonoBehaviour
         Debug.LogError("There is no shape selected!");
         return null;
     }
+
+    private void OnEnable()
+    {
+        GameEvents.RequestNewShapes += RequestNewShapes;
+    }
+
+    private void OnDisable()
+    {
+        GameEvents.RequestNewShapes -= RequestNewShapes;
+    }
+
+    private void RequestNewShapes()
+    {
+        foreach (Shape shape in shapeList)
+        {
+            int shapeIndex = Random.Range(0, shapeData.Count);
+            shape.RequestNewShape(shapeData[shapeIndex]);
+        }
+    }
 }
