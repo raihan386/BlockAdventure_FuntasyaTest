@@ -136,5 +136,6 @@ public class Shape : MonoBehaviour,
     {
         if (!_shapeDraggable) return;
         _transform.localScale = _shapeStartScale;
+        GameEvents.CheckIfShapeCanBePlaced?.Invoke();
     }
 }

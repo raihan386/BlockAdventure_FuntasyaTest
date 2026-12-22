@@ -87,4 +87,26 @@ public class Grid : MonoBehaviour
             column_number++;
         }
     }
+    
+    private void OnEnable()
+    {
+        GameEvents.CheckIfShapeCanBePlaced += CheckIfShapeCanBePlaced;
+    }
+
+    private void OnDisable()
+    {
+        GameEvents.CheckIfShapeCanBePlaced -= CheckIfShapeCanBePlaced;
+    }
+
+    private void CheckIfShapeCanBePlaced()
+    {
+        foreach (GameObject square in _gridSquares)
+        {
+            GridSquare gridSquare = square.GetComponent<GridSquare>();
+            if (gridSquare.CanWeUseThisSquare())
+            {
+                gridSquare.ActivateSquare();
+            }
+        }
+    }
 }
