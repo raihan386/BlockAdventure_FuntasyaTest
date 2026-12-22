@@ -12,4 +12,16 @@ public class ShapeSquare : MonoBehaviour
             occupiedImage.gameObject.SetActive(false);
         }
     }
+
+    public void DeactivateShape()
+    {
+        GetComponent<BoxCollider2D>().enabled = false;
+        gameObject.SetActive(false);
+    }
+
+    public void ActivateShape()
+    {
+        GetComponent<BoxCollider2D>().enabled = true;
+        gameObject.SetActive(true);
+    }
 }
