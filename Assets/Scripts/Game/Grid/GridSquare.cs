@@ -37,18 +37,35 @@ public class GridSquare : MonoBehaviour
         normalImage.GetComponent<Image>().sprite = setFirstImage ? normalImages[1] : normalImages[0];
     }
 
+    public void PlaceShapeOnBoard()
+    {
+        ActivateSquare();
+    }
+    
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        hoverImage.gameObject.SetActive(true);
+        if (!SquareOccupied)
+        {
+            Selected = true;
+            hoverImage.gameObject.SetActive(true);
+        }
     }
 
     private void OnTriggerStay2D(Collider2D collision)
     {
-        hoverImage.gameObject.SetActive(true);
+        Selected = true;
+        if (!SquareOccupied)
+        {
+            hoverImage.gameObject.SetActive(true);
+        }
     }
 
     private void OnTriggerExit2D(Collider2D collision)
     {
-        hoverImage.gameObject.SetActive(false);
+        if (!SquareOccupied)
+        {
+            Selected = false;
+            hoverImage.gameObject.SetActive(false);
+        }
     }
 }

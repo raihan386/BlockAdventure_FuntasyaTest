@@ -16,6 +16,7 @@ public class Shape : MonoBehaviour,
 
     [HideInInspector]
     public ShapeData CurrentShapeData;
+    public int TotalSquareNumber { get; set; }
 
     private List<GameObject> _currentShape = new List<GameObject>();
     private Vector3 _shapeStartScale;
@@ -82,9 +83,9 @@ public class Shape : MonoBehaviour,
     public void CreateShape(ShapeData shapeData)
     {
         CurrentShapeData = shapeData;
-        int totalSquareNumber = GetNumberOfSquares(shapeData);
+        TotalSquareNumber = GetNumberOfSquares(shapeData);
 
-        while (_currentShape.Count < totalSquareNumber)
+        while (_currentShape.Count < TotalSquareNumber)
         {
             _currentShape.Add(Instantiate(squareShapeImage, transform));
         }
@@ -180,5 +181,20 @@ public class Shape : MonoBehaviour,
         if (!_shapeDraggable) return;
         _transform.localScale = _shapeStartScale;
         GameEvents.CheckIfShapeCanBePlaced?.Invoke();
+    }
+    
+    private void OnEnable()
+    {
+        GameEvents.MoveShapeToStartPosition += MoveShapeToStartPosition;
+    }
+
+    private void OnDisable()
+    {
+        GameEvents.MoveShapeToStartPosition -= MoveShapeToStartPosition;
+    }
+
+    private void MoveShapeToStartPosition()
+    {
+        _transform.localPosition = _startPosition;
     }
 }

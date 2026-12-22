@@ -30,15 +30,18 @@ public class Grid : MonoBehaviour
     {
         int square_index = 0;
 
-        for (var row = 0; row < rows; ++row)
+        for (int row = 0; row < rows; row++)
         {
-            for (var column = 0; column < columns; ++column)
+            for (int column = 0; column < columns; column++)
             {
-                _gridSquares.Add(Instantiate(gridSquare) as GameObject);
-                _gridSquares[_gridSquares.Count - 1].transform.SetParent(this.transform);
-                _gridSquares[_gridSquares.Count - 1].transform.localScale = new Vector3(squareScale, squareScale, squareScale);
-                _gridSquares[_gridSquares.Count - 1].GetComponent<GridSquare>().SetImage(square_index % 2 == 0);
+                GameObject squareObj = Instantiate(gridSquare, transform);
+                squareObj.transform.localScale = Vector3.one * squareScale;
 
+                GridSquare gridSquareComp = squareObj.GetComponent<GridSquare>();
+                gridSquareComp.SquareIndex = square_index;
+                gridSquareComp.SetImage(square_index % 2 == 0);
+
+                _gridSquares.Add(squareObj);
                 square_index++;
             }
         }
@@ -101,18 +104,34 @@ public class Grid : MonoBehaviour
 
     private void CheckIfShapeCanBePlaced()
     {
+        List<int> squareIndexes = new List<int>();
+
         foreach (GameObject square in _gridSquares)
         {
             GridSquare gridSquare = square.GetComponent<GridSquare>();
-            if (gridSquare.CanWeUseThisSquare())
+
+            if (gridSquare.Selected && !gridSquare.SquareOccupied)
             {
-                gridSquare.ActivateSquare();
+                squareIndexes.Add(gridSquare.SquareIndex);
+                gridSquare.Selected = false;
             }
         }
+
         Shape currentSelectedShape = shapeStorage.GetCurrentSelectedShape();
-        if (currentSelectedShape != null)
+        if (currentSelectedShape == null) return;
+
+        if (currentSelectedShape.TotalSquareNumber == squareIndexes.Count)
         {
+            foreach (int squareIndex in squareIndexes)
+            {
+                _gridSquares[squareIndex].GetComponent<GridSquare>().PlaceShapeOnBoard();
+            }
+
             currentSelectedShape.DeactivateShape();
+        }
+        else
+        {
+            GameEvents.MoveShapeToStartPosition?.Invoke();
         }
     }
 }
