@@ -14,9 +14,11 @@ public class Grid : MonoBehaviour
 
     private Vector2 _offset = new Vector2(0.0f, 0.0f);
     private List<GameObject> _gridSquares = new List<GameObject>();
+    private LineIndicator _lineIndicator;
 
     private void Start()
     {
+        _lineIndicator = GetComponent<LineIndicator>();
         CreateGrid();
     }
 
@@ -39,7 +41,7 @@ public class Grid : MonoBehaviour
 
                 GridSquare gridSquareComp = squareObj.GetComponent<GridSquare>();
                 gridSquareComp.SquareIndex = square_index;
-                gridSquareComp.SetImage(square_index % 2 == 0);
+                gridSquareComp.SetImage(_lineIndicator.GetGridSquareIndex(square_index) % 2 == 0);
 
                 _gridSquares.Add(squareObj);
                 square_index++;
