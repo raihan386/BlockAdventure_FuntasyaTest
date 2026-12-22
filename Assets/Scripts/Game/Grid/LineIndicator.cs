@@ -28,6 +28,9 @@ public class LineIndicator : MonoBehaviour
         { 60, 61, 62, 69, 70, 71, 78, 79, 80 }
     };
 
+    [HideInInspector]
+    public int[] columnIndexes = new int[9] { 0, 1, 2, 3, 4, 5, 6, 7, 8 };
+
     public int GetGridSquareIndex(int square)
     {
         for (int row = 0; row < 9; row++)
@@ -41,5 +44,33 @@ public class LineIndicator : MonoBehaviour
             }
         }
         return -1;
+    }
+
+    private (int, int) GetSquarePosition(int squareIndex)
+    {
+        for (int row = 0; row < 9; row++)
+        {
+            for (int col = 0; col < 9; col++)
+            {
+                if (line_data[row, col] == squareIndex)
+                {
+                    return (row, col);
+                }
+            }
+        }
+        return (-1, -1);
+    }
+
+    public int[] GetVerticalLine(int squareIndex)
+    {
+        int[] line = new int[9];
+        int col = GetSquarePosition(squareIndex).Item2;
+
+        for (int row = 0; row < 9; row++)
+        {
+            line[row] = line_data[row, col];
+        }
+
+        return line;
     }
 }

@@ -124,6 +124,7 @@ public class Grid : MonoBehaviour
 
         if (currentSelectedShape.TotalSquareNumber == squareIndexes.Count)
         {
+            
             foreach (int squareIndex in squareIndexes)
             {
                 _gridSquares[squareIndex].GetComponent<GridSquare>().PlaceShapeOnBoard();
@@ -147,10 +148,86 @@ public class Grid : MonoBehaviour
             {
                 GameEvents.SetShapeInactive?.Invoke();
             }
+
+            CheckIfAnyLineIsCompleted();
         }
         else
         {
             GameEvents.MoveShapeToStartPosition?.Invoke();
         }
+    }
+    
+    private void CheckIfAnyLineIsCompleted()
+    {
+        List<int[]> lines = new List<int[]>();
+
+        // 9 kolom vertikal
+        foreach (int column in _lineIndicator.columnIndexes)
+        {
+            lines.Add(_lineIndicator.GetVerticalLine(column));
+        }
+
+        // 9 baris horizontal
+        for (int row = 0; row < 9; row++)
+        {
+            int[] rowData = new int[9];
+            for (int col = 0; col < 9; col++)
+            {
+                rowData[col] = _lineIndicator.line_data[row, col];
+            }
+            lines.Add(rowData);
+        }
+
+        int completedLines = CheckIfSquaresAreCompleted(lines);
+
+        if (completedLines >= 2)
+        {
+            // TODO: Play bonus animation (Episode selanjutnya + Game Feel)
+        }
+
+        // TODO: Add scores (Episode selanjutnya)
+    }
+
+    private int CheckIfSquaresAreCompleted(List<int[]> data)
+    {
+        List<int[]> completedLines = new List<int[]>();
+        int linesCompleted = 0;
+
+        foreach (int[] line in data)
+        {
+            bool lineCompleted = true;
+            foreach (int squareIndex in line)
+        {
+            GridSquare comp = _gridSquares[squareIndex].GetComponent<GridSquare>();
+            if (!comp.SquareOccupied)
+            {
+                lineCompleted = false;
+                break;
+            }
+        }
+
+        if (lineCompleted)
+        {
+            completedLines.Add(line);
+        }
+    }
+
+    foreach (int[] line in completedLines)
+    {
+        bool completed = false;
+        foreach (int squareIndex in line)
+        {
+            GridSquare comp = _gridSquares[squareIndex].GetComponent<GridSquare>();
+            comp.Deactivate();
+            comp.ClearOccupied();
+            completed = true;
+        }
+
+        if (completed)
+        {
+            linesCompleted++;
+        }
+    }
+    return linesCompleted;
     }
 }
