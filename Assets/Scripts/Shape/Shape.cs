@@ -5,17 +5,15 @@ public class Shape : MonoBehaviour
 {
     public GameObject squareShapeImage;
 
-    // Akan di-hide di Inspector pada episode berikutnya setelah ShapeStorage dibuat
+   
+    [HideInInspector]
     public ShapeData CurrentShapeData;
 
     private List<GameObject> _currentShape = new List<GameObject>();
 
     private void Start()
     {
-        if (CurrentShapeData != null)
-        {
-            RequestNewShape(CurrentShapeData);
-        }
+
     }
 
     public void RequestNewShape(ShapeData shapeData)
