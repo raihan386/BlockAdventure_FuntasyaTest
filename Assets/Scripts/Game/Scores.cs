@@ -1,39 +1,80 @@
+using System.Collections;
 using TMPro;
 using UnityEngine;
+
+[System.Serializable]
+public class BestScoreData
+{
+    public int score = 0;
+}
 
 public class Scores : MonoBehaviour
 {
     public TMP_Text scoreText;
 
+    private bool _newBestScore = false;
+    private BestScoreData _bestScore = new BestScoreData();
     private int _currentScores;
+
+    private const string BestScoreKey = "bsdata";
+
+    private void Awake()
+    {
+        if (BinaryDataStream.Exist(BestScoreKey))
+        {
+            StartCoroutine(ReadDataFile());
+        }
+    }
 
     private void Start()
     {
         _currentScores = 0;
+        _newBestScore = false;
         UpdateScoreText();
     }
 
     private void OnEnable()
     {
         GameEvents.AddScores += AddScores;
+        GameEvents.GameOver += SaveBestScores;
     }
 
     private void OnDisable()
     {
         GameEvents.AddScores -= AddScores;
+        GameEvents.GameOver -= SaveBestScores;
+    }
+
+    public void SaveBestScores(bool newBestScores)
+    {
+        if (_newBestScore)
+        {
+            BinaryDataStream.Save<BestScoreData>(_bestScore, BestScoreKey);
+        }
+    }
+
+    private IEnumerator ReadDataFile()
+    {
+        _bestScore = BinaryDataStream.Read<BestScoreData>(BestScoreKey);
+        yield return new WaitForEndOfFrame();
+        Debug.Log("Read best score: " + _bestScore.score);
     }
 
     private void AddScores(int scores)
     {
         _currentScores += scores;
+
+        if (_currentScores > _bestScore.score)
+        {
+            _newBestScore = true;
+            _bestScore.score = _currentScores;
+        }
+
         UpdateScoreText();
     }
 
     private void UpdateScoreText()
     {
-        if (scoreText != null)
-        {
-            scoreText.text = _currentScores.ToString();
-        }
+        scoreText.text = _currentScores.ToString();
     }
 }
