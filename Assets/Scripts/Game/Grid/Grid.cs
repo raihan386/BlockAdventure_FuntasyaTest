@@ -178,14 +178,29 @@ public class Grid : MonoBehaviour
             lines.Add(rowData);
         }
 
+        // 9 kotak besar 3x3
+        for (int square = 0; square < 9; square++)
+        {
+            int[] squareData = new int[9];
+            for (int index = 0; index < 9; index++)
+            {
+                squareData[index] = _lineIndicator.square_data[square, index];
+            }
+            lines.Add(squareData);
+        }
+
         int completedLines = CheckIfSquaresAreCompleted(lines);
 
         if (completedLines >= 2)
         {
-            // TODO: Play bonus animation (Episode selanjutnya + Game Feel)
+            // TODO: Play bonus animation
         }
 
-        // TODO: Add scores (Episode selanjutnya)
+        int totalScores = 10 * completedLines;
+        if (totalScores > 0)
+        {
+            GameEvents.AddScores?.Invoke(totalScores);
+        }
     }
 
     private int CheckIfSquaresAreCompleted(List<int[]> data)
