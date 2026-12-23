@@ -2229,6 +2229,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Scores
   scoreText: {fileID: 771754472}
+  squareTextureData: {fileID: 11400000, guid: 9e42f960e32b23e419a16c4d20fb0d9e, type: 2}
 --- !u!1 &1240707335
 GameObject:
   m_ObjectHideFlags: 0

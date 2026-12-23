@@ -11,6 +11,7 @@ public class BestScoreData
 public class Scores : MonoBehaviour
 {
     public TMP_Text scoreText;
+    public SquareTextureData squareTextureData;
 
     private bool _newBestScore = false;
     private BestScoreData _bestScore = new BestScoreData();
@@ -30,6 +31,7 @@ public class Scores : MonoBehaviour
     {
         _currentScores = 0;
         _newBestScore = false;
+        squareTextureData.SetStartColor();
         UpdateScoreText();
     }
 
@@ -70,8 +72,17 @@ public class Scores : MonoBehaviour
             _bestScore.score = _currentScores;
             SaveBestScores(true);
         }
+        UpdateSquareColor();
         GameEvents.UpdateBestScoreBar?.Invoke(_currentScores, _bestScore.score);
         UpdateScoreText();
+    }
+
+    private void UpdateSquareColor()
+    {
+        if (squareTextureData != null && _currentScores >= squareTextureData.thresholdVal)
+        {
+            squareTextureData.UpdateColors(_currentScores);
+        }
     }
 
     private void UpdateScoreText()
