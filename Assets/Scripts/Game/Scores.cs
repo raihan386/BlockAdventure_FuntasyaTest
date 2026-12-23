@@ -79,9 +79,10 @@ public class Scores : MonoBehaviour
 
     private void UpdateSquareColor()
     {
-        if (squareTextureData != null && _currentScores >= squareTextureData.thresholdVal)
+        if (GameEvents.UpdateSquareColor != null && squareTextureData != null && _currentScores >= squareTextureData.thresholdVal)
         {
             squareTextureData.UpdateColors(_currentScores);
+            GameEvents.UpdateSquareColor(squareTextureData.currentColor);
         }
     }
 

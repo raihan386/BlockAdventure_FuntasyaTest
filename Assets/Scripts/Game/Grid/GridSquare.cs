@@ -12,6 +12,13 @@ public class GridSquare : MonoBehaviour
     public bool Selected { get; set; }
     public int SquareIndex { get; set; }
     public bool SquareOccupied { get; set; }
+    
+    private Config.SquareColor _currentSquareColor = Config.SquareColor.NotSet;
+
+    public Config.SquareColor GetCurrentColor()
+    {
+        return _currentSquareColor;
+    }
 
     private void Start()
     {
@@ -35,12 +42,14 @@ public class GridSquare : MonoBehaviour
     public void Deactivate()
     {
         activeImage.gameObject.SetActive(false);
+        _currentSquareColor = Config.SquareColor.NotSet;
     }
 
     public void ClearOccupied()
     {
         Selected = false;
         SquareOccupied = false;
+        _currentSquareColor = Config.SquareColor.NotSet;
     }
 
     public void SetImage(bool setFirstImage)
@@ -48,8 +57,9 @@ public class GridSquare : MonoBehaviour
         normalImage.GetComponent<Image>().sprite = setFirstImage ? normalImages[1] : normalImages[0];
     }
 
-    public void PlaceShapeOnBoard()
+    public void PlaceShapeOnBoard(Config.SquareColor color)
     {
+        _currentSquareColor = color;
         ActivateSquare();
     }
     
