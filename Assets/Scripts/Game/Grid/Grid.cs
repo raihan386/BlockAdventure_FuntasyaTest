@@ -200,6 +200,7 @@ public class Grid : MonoBehaviour
         if (totalScores > 0)
         {
             GameEvents.AddScores?.Invoke(totalScores);
+            CheckIfPlayerLost();
         }
     }
 
@@ -244,5 +245,66 @@ public class Grid : MonoBehaviour
         }
     }
     return linesCompleted;
+    }
+
+    private void CheckIfPlayerLost()
+    {
+        int validShapes = 0;
+
+        for (int i = 0; i < shapeStorage.shapeList.Count; i++)
+        {
+            Shape shape = shapeStorage.shapeList[i];
+            bool isShapeActive = shape.IsAnyOfShapeSquareActive();
+
+            if (isShapeActive && CheckIfShapeCanBePlacedOnGrid(shape))
+            {
+                shape.ActivateShape();
+                validShapes++;
+            }
+        }
+
+        if (validShapes == 0)
+        {
+            GameEvents.GameOver?.Invoke(false);
+            Debug.Log("GAME OVER");
+        }
+}
+
+    private bool CheckIfShapeCanBePlacedOnGrid(Shape currentShape)
+    {
+        ShapeData shapeData = currentShape.CurrentShapeData;
+        int shapeRows = shapeData.rows;
+        int shapeCols = shapeData.columns;
+
+        for (int startRow = 0; startRow <= rows - shapeRows; startRow++)
+        {
+            for (int startCol = 0; startCol <= columns - shapeCols; startCol++)
+            {
+                if (CanShapeFitAt(shapeData, startRow, startCol))
+                {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private bool CanShapeFitAt(ShapeData shapeData, int startRow, int startCol)
+    {
+        for (int r = 0; r < shapeData.rows; r++)
+        {
+            for (int c = 0; c < shapeData.columns; c++)
+            {
+                if (!shapeData.board[r].column[c]) continue;
+
+                int gridIndex = _lineIndicator.line_data[startRow + r, startCol + c];
+                if (_gridSquares[gridIndex].GetComponent<GridSquare>().SquareOccupied)
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
     }
 }
