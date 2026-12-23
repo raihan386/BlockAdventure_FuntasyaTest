@@ -156,6 +156,7 @@ public class Shape : MonoBehaviour,
     {
         if (!_shapeDraggable) return;
         _transform.localScale = shapeSelectedScale;
+        SoundManager.Instance?.PlayPickup();
     }
 
     public void OnDrag(PointerEventData eventData)

@@ -132,11 +132,12 @@ public class Grid : MonoBehaviour
 
         if (currentSelectedShape.TotalSquareNumber == squareIndexes.Count)
         {
-            
             foreach (int squareIndex in squareIndexes)
             {
                 _gridSquares[squareIndex].GetComponent<GridSquare>().PlaceShapeOnBoard(_currentActiveSquareColor);
             }
+
+            SoundManager.Instance?.PlayPlace();
 
             int shapesLeft = 0;
 
@@ -161,6 +162,7 @@ public class Grid : MonoBehaviour
         }
         else
         {
+            SoundManager.Instance?.PlayInvalid();
             GameEvents.MoveShapeToStartPosition?.Invoke();
         }
     }
@@ -169,13 +171,11 @@ public class Grid : MonoBehaviour
     {
         List<int[]> lines = new List<int[]>();
 
-        // 9 kolom vertikal
         foreach (int column in _lineIndicator.columnIndexes)
         {
             lines.Add(_lineIndicator.GetVerticalLine(column));
         }
 
-        // 9 baris horizontal
         for (int row = 0; row < 9; row++)
         {
             int[] rowData = new int[9];
@@ -186,7 +186,6 @@ public class Grid : MonoBehaviour
             lines.Add(rowData);
         }
 
-        // 9 kotak besar 3x3
         for (int square = 0; square < 9; square++)
         {
             int[] squareData = new int[9];
@@ -196,8 +195,18 @@ public class Grid : MonoBehaviour
             }
             lines.Add(squareData);
         }
-        _colorsInTheGrid = GetAllSquareColorsInTheGrid();   
+
+        _colorsInTheGrid = GetAllSquareColorsInTheGrid();
         int completedLines = CheckIfSquaresAreCompleted(lines);
+
+        if (completedLines > 0)
+        {
+            SoundManager.Instance?.PlayLineClear(completedLines);
+        }
+        else
+        {
+            SoundManager.Instance?.ResetCombo();
+        }
 
         if (completedLines >= 2)
         {
@@ -206,11 +215,18 @@ public class Grid : MonoBehaviour
 
         int totalScores = 10 * completedLines;
         int bonusScores = ShouldPlayColorBonusAnimation();
+
+        if (bonusScores > 0)
+        {
+            SoundManager.Instance?.PlayBonus();
+        }
+
         int finalScore = totalScores + bonusScores;
         if (finalScore > 0)
         {
             GameEvents.AddScores?.Invoke(finalScore);
         }
+
         GameEvents.CheckIfPlayerLost?.Invoke();
     }
 
@@ -275,10 +291,11 @@ public class Grid : MonoBehaviour
 
         if (validShapes == 0)
         {
+            SoundManager.Instance?.PlayGameOver();
             GameEvents.GameOver?.Invoke(false);
             Debug.Log("GAME OVER");
         }
-}
+    }
 
     private bool CheckIfShapeCanBePlacedOnGrid(Shape currentShape)
     {

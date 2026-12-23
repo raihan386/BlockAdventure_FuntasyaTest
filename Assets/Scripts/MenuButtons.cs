@@ -14,5 +14,6 @@ public class MenuButtons : MonoBehaviour
     public void LoadScene(string name)
     {
         SceneManager.LoadScene(name);
+        SoundManager.Instance?.PlayClick();
     }
 }
