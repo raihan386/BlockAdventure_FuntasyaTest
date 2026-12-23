@@ -198,7 +198,7 @@ public class Grid : MonoBehaviour
 
         if (completedLines >= 2)
         {
-            // TODO: Play bonus animation
+            GameEvents.ShowCongratulationWritings?.Invoke();
         }
 
         int totalScores = 10 * completedLines;
