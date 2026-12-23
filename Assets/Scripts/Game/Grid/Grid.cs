@@ -200,8 +200,8 @@ public class Grid : MonoBehaviour
         if (totalScores > 0)
         {
             GameEvents.AddScores?.Invoke(totalScores);
-            CheckIfPlayerLost();
         }
+        CheckIfPlayerLost();
     }
 
     private int CheckIfSquaresAreCompleted(List<int[]> data)
