@@ -138,6 +138,7 @@ public class Grid : MonoBehaviour
             }
 
             SoundManager.Instance?.PlayPlace();
+            GameFeelManager.Instance?.OnBlockPlaced();
 
             int shapesLeft = 0;
 
@@ -202,6 +203,7 @@ public class Grid : MonoBehaviour
         if (completedLines > 0)
         {
             SoundManager.Instance?.PlayLineClear(completedLines);
+            GameFeelManager.Instance?.OnLinesCleared(completedLines);
         }
         else
         {
@@ -219,6 +221,7 @@ public class Grid : MonoBehaviour
         if (bonusScores > 0)
         {
             SoundManager.Instance?.PlayBonus();
+            GameFeelManager.Instance?.OnColorBonus();
         }
 
         int finalScore = totalScores + bonusScores;
@@ -260,6 +263,7 @@ public class Grid : MonoBehaviour
         foreach (int squareIndex in line)
         {
             GridSquare comp = _gridSquares[squareIndex].GetComponent<GridSquare>();
+            GameFeelManager.Instance?.SpawnSquareBurst(comp.transform.position, comp.GetCurrentColor());
             comp.Deactivate();
             comp.ClearOccupied();
             completed = true;

@@ -16,6 +16,7 @@ public class Scores : MonoBehaviour
     private bool _newBestScore = false;
     private BestScoreData _bestScore = new BestScoreData();
     private int _currentScores;
+    public int CurrentScore => _currentScores;
 
     private const string BestScoreKey = "bsdata";
 

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -37,8 +38,12 @@ public class GridSquare : MonoBehaviour
         activeImage.gameObject.SetActive(true);
         Selected = true;
         SquareOccupied = true;
-    }
 
+        if (gameObject.activeInHierarchy)
+        {
+            StartCoroutine(PopBounceActiveImage());
+        }
+    }
     public void Deactivate()
     {
         activeImage.gameObject.SetActive(false);
@@ -101,5 +106,23 @@ public class GridSquare : MonoBehaviour
         {
             shapeSquare.UnSetOccupied();
         }
+    }
+
+    private IEnumerator PopBounceActiveImage()
+    {
+        Transform t = activeImage.transform;
+        float elapsed = 0f;
+        float duration = 0.15f;
+
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            float p = Mathf.Clamp01(elapsed / duration);
+            float scale = Mathf.Lerp(0.55f, 1f, p) + Mathf.Sin(p * Mathf.PI) * 0.16f;
+            t.localScale = new Vector3(scale, scale, 1f);
+            yield return null;
+        }
+
+        t.localScale = Vector3.one;
     }
 }
