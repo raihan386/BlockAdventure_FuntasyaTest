@@ -17,6 +17,7 @@ public class Grid : MonoBehaviour
     private List<GameObject> _gridSquares = new List<GameObject>();
     private LineIndicator _lineIndicator;
     private Config.SquareColor _currentActiveSquareColor = Config.SquareColor.NotSet;
+    private List<Config.SquareColor> _colorsInTheGrid = new List<Config.SquareColor>();
 
     private void Start()
     {
@@ -193,7 +194,7 @@ public class Grid : MonoBehaviour
             }
             lines.Add(squareData);
         }
-
+        _colorsInTheGrid = GetAllSquareColorsInTheGrid();   
         int completedLines = CheckIfSquaresAreCompleted(lines);
 
         if (completedLines >= 2)
@@ -202,9 +203,11 @@ public class Grid : MonoBehaviour
         }
 
         int totalScores = 10 * completedLines;
-        if (totalScores > 0)
+        int bonusScores = ShouldPlayColorBonusAnimation();
+        int finalScore = totalScores + bonusScores;
+        if (finalScore > 0)
         {
-            GameEvents.AddScores?.Invoke(totalScores);
+            GameEvents.AddScores?.Invoke(finalScore);
         }
         CheckIfPlayerLost();
     }
@@ -316,5 +319,47 @@ public class Grid : MonoBehaviour
     private void OnUpdateSquareColor(Config.SquareColor color)
     {
         _currentActiveSquareColor = color;
+    }
+
+    private List<Config.SquareColor> GetAllSquareColorsInTheGrid()
+    {
+        List<Config.SquareColor> colors = new List<Config.SquareColor>();
+
+        foreach (GameObject square in _gridSquares)
+        {
+            GridSquare gridSquare = square.GetComponent<GridSquare>();
+            if (gridSquare.SquareOccupied)
+            {
+                Config.SquareColor color = gridSquare.GetCurrentColor();
+                if (!colors.Contains(color))
+                {
+                    colors.Add(color);
+                }
+            }
+        }
+
+        return colors;
+    }
+
+    private int ShouldPlayColorBonusAnimation()
+    {
+        List<Config.SquareColor> colorsAfterRemoved = GetAllSquareColorsInTheGrid();
+        Config.SquareColor colorToPlayBonusFor = Config.SquareColor.NotSet;
+
+        foreach (Config.SquareColor squareColor in _colorsInTheGrid)
+        {
+            if (!colorsAfterRemoved.Contains(squareColor))
+            {
+                colorToPlayBonusFor = squareColor;
+            }
+        }
+
+        if (colorToPlayBonusFor == Config.SquareColor.NotSet || colorToPlayBonusFor == _currentActiveSquareColor)
+        {
+            return 0;
+        }
+
+        GameEvents.ShowBonusScreen?.Invoke(colorToPlayBonusFor);
+        return 50;
     }
 }
