@@ -102,12 +102,14 @@ public class Grid : MonoBehaviour
     {
         GameEvents.CheckIfShapeCanBePlaced += CheckIfShapeCanBePlaced;
         GameEvents.UpdateSquareColor += OnUpdateSquareColor;
+        GameEvents.CheckIfPlayerLost += CheckIfPlayerLost;
     }
 
     private void OnDisable()
     {
         GameEvents.CheckIfShapeCanBePlaced -= CheckIfShapeCanBePlaced;
         GameEvents.UpdateSquareColor -= OnUpdateSquareColor;
+        GameEvents.CheckIfPlayerLost -= CheckIfPlayerLost;
     }
 
     private void CheckIfShapeCanBePlaced()
@@ -209,7 +211,7 @@ public class Grid : MonoBehaviour
         {
             GameEvents.AddScores?.Invoke(finalScore);
         }
-        CheckIfPlayerLost();
+        GameEvents.CheckIfPlayerLost?.Invoke();
     }
 
     private int CheckIfSquaresAreCompleted(List<int[]> data)
